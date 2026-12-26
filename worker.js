@@ -360,6 +360,7 @@ export default {
   }
 };
 
+
 // Durable Object: atomic single-device license registry
 export class LicenseCodeObject {
   constructor(ctx, env) {
@@ -387,18 +388,27 @@ export class LicenseCodeObject {
       }
 
       const key = "license:" + licenseHash;
-      const existing = await this.ctx.storage.get(key);
 
-      if (existing) {
+      const result = await this.ctx.storage.transaction(async () => {
+        const existing = await this.ctx.storage.get(key);
+
+        if (existing) {
+          return { conflict: true };
+        }
+
+        await this.ctx.storage.put(key, {
+          status: "available",
+          deviceHash: null,
+          createdAt: Date.now(),
+          redeemedAt: null
+        });
+
+        return { conflict: false };
+      });
+
+      if (result.conflict) {
         return json({ error: "License already exists" }, 409);
       }
-
-      await this.ctx.storage.put(key, {
-        status: "available",
-        deviceHash: null,
-        createdAt: Date.now(),
-        redeemedAt: null
-      });
 
       return json({ ok: true, status: "available" });
     }
@@ -416,45 +426,54 @@ export class LicenseCodeObject {
       }
 
       const key = "license:" + licenseHash;
-      const record = await this.ctx.storage.get(key);
 
-      if (!record) {
+      const result = await this.ctx.storage.transaction(async () => {
+        const record = await this.ctx.storage.get(key);
+
+        if (!record) {
+          return { status: "not_found" };
+        }
+
+        if (record.status === "available") {
+          await this.ctx.storage.put(key, {
+            status: "used",
+            deviceHash,
+            createdAt: record.createdAt,
+            redeemedAt: Date.now()
+          });
+
+          return { status: "activated" };
+        }
+
+        if (
+          record.status === "used" &&
+          record.deviceHash === deviceHash
+        ) {
+          return { status: "already_activated" };
+        }
+
+        return { status: "used_elsewhere" };
+      });
+
+      if (result.status === "not_found") {
         return json({
           ok: false,
           error: "Invalid license code"
         }, 404);
       }
 
-      if (record.status === "available") {
-        await this.ctx.storage.put(key, {
-          status: "used",
-          deviceHash,
-          createdAt: record.createdAt,
-          redeemedAt: Date.now()
-        });
-
+      if (result.status === "used_elsewhere") {
         return json({
-          ok: true,
-          status: "activated",
-          licenseId: licenseHash
-        });
-      }
-
-      if (
-        record.status === "used" &&
-        record.deviceHash === deviceHash
-      ) {
-        return json({
-          ok: true,
-          status: "already_activated",
-          licenseId: licenseHash
-        });
+          ok: false,
+          error: "License already used on another device"
+        }, 409);
       }
 
       return json({
-        ok: false,
-        error: "License already used on another device"
-      }, 409);
+        ok: true,
+        status: result.status,
+        licenseId: licenseHash
+      });
     }
 
     if (url.pathname === "/check") {
