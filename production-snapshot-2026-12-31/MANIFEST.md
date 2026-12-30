@@ -21,4 +21,10 @@ This backup contains the deployed Worker bundles retrieved from Cloudflare produ
 - Sellable plans: 0; bank transfer enabled: 0.
 - No secrets or private user/receipt data are included.
 
-Note: these are deployed bundles, not original source maps or a full Pages-site source backup.
+## Additional snapshots
+- cinema-party-creator-center deployed Worker bundle: `cinema-party-creator-center.deployed.js` (bundle reports version 2.6.0).
+- Original repository files from `main` were preserved under `source/main-2026-12-31/`: README.md, worker.js, wrangler.toml. The repository worker.js is an older source snapshot and is not the current production bundle.
+- The current admin Pages UI was inspected at `https://cinema-party-admin.pages.dev`; the Pages project is an ad-hoc deployment with no connected source repository or build configuration. Its original source project was not available to export.
+- No Android Studio/CodeAssist source project or APK was present in the repository or the supplied production snapshot. An APK has not been built.
+
+Note: these are deployed Worker bundles and a baseline repository snapshot, not original source maps or a full Pages-site / Android app source backup.
