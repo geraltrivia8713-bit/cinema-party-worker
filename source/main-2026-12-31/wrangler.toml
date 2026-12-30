@@ -1,0 +1,11 @@
+name = "cinema-party-bridge"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+
+[[durable_objects.bindings]]
+name = "LICENSE_CODES"
+class_name = "LicenseCodeObject"
+
+[exports.LicenseCodeObject]
+type = "durable-object"
+storage = "sqlite"
