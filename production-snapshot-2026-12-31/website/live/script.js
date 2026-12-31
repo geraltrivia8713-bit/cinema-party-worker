@@ -127,12 +127,12 @@ function escapeHtml(value) {
 }
 const nav = $('mainNav');
 $('menuToggle')?.addEventListener('click',()=>nav?.classList.toggle('open'));
-nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{nav.classList.remove('open');if(a.id==='dashboardMenuLink'){e.preventDefault();openModal();}}));
+nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
 const modal=$('accountModal');
 const openModal=()=>{modal?.classList.add('show');modal?.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(currentUser)renderProfile(currentUser);else setMode('login')};
 const openAccountDashboard=()=>{if(!modal)return;modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(currentUser)renderProfile(currentUser);};
 const closeModal=()=>{modal?.classList.remove('show');modal?.setAttribute('aria-hidden','true');document.body.style.overflow=''};
-$('accountBtn')?.addEventListener('click',openModal);$('accountBtn2')?.addEventListener('click',openModal);$('modalClose')?.addEventListener('click',closeModal);
+const goAccount=()=>{location.href=currentUser?'/dashboard.html':'/login.html';};$('accountBtn')?.addEventListener('click',goAccount);$('accountBtn2')?.addEventListener('click',goAccount);$('modalClose')?.addEventListener('click',closeModal);
 // Keep the public landing page compatible with both the older three-card HTML
 // and the refreshed four-plan source package.
 const carouselBeforePlanState=$('plansCarousel');
@@ -152,7 +152,7 @@ const planDots=[...($('plansDots')?.querySelectorAll('[data-go-slide]')||[])];
 function setPlanSlide(index){const safe=Math.max(0,Math.min(planSlides.length-1,index));planDots.forEach((dot,i)=>dot.classList.toggle('active',i===safe));const counter=$('plansSlideCount');if(counter)counter.textContent=`0${safe+1} / 0${planSlides.length}`;}
 planDots.forEach(dot=>dot.addEventListener('click',()=>{const slide=planSlides[Number(dot.dataset.goSlide)];slide?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'center'});setPlanSlide(Number(dot.dataset.goSlide));}));
 if(planCarousel&&planSlides.length){let raf=0;planCarousel.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const box=planCarousel.getBoundingClientRect();const center=box.left+box.width/2;let nearest=0,best=Infinity;planSlides.forEach((slide,i)=>{const r=slide.getBoundingClientRect();const d=Math.abs((r.left+r.width/2)-center);if(d<best){best=d;nearest=i;}});setPlanSlide(nearest);});},{passive:true});setPlanSlide(0);}
-document.querySelectorAll('.plan-buy').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.plan-buy').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));window.sessionStorage.setItem('cp_selected_plan_days',button.dataset.planDays||'');openModal();if(currentUser?.emailVerified){renderProfile(currentUser);notice('به داشبورد خرید منتقل شدی. پلن انتخابی را در فرم سفارش بررسی کن.','success');}else{notice('برای ثبت سفارش، ابتدا وارد حساب کاربری شو و ایمیل خود را تأیید کن.','');}}));
+document.querySelectorAll('.plan-buy').forEach(button=>button.addEventListener('click',()=>{window.sessionStorage.setItem('cp_selected_plan_days',button.dataset.planDays||'');location.href=currentUser?'/purchase.html':'/login.html';}));
 modal?.addEventListener('click',e=>{if(e.target===modal)closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 let mode='login',currentUser=null;
 function notice(message,type=''){const el=$('authNotice');if(!el)return;el.textContent=message;el.className='auth-notice show '+type;}
@@ -164,7 +164,7 @@ function setMode(next){
   $('modalTitle').textContent=mode==='register'?'ساخت حساب Cinema Party':mode==='reset'?'بازیابی رمز عبور':'ورود به حساب';
   $('authIntro').textContent=mode==='register'?'با ایمیل خود یک حساب امن بساز.':mode==='reset'?'لینک بازیابی رمز به ایمیل تو ارسال می‌شود.':'برای ادامه وارد حساب Cinema Party شو.';
   $('authSubmit').textContent=mode==='register'?'ساخت حساب':mode==='reset'?'ارسال لینک بازیابی':'ورود';
-  $('authActions').hidden=mode==='reset';$('googleSignIn').hidden=mode==='reset';$('googleAuthHint').hidden=mode==='reset';$('switchRegister').textContent=mode==='register'?'قبلاً حساب داری؟ ورود':'ساخت حساب جدید';
+  $('authActions').hidden=mode==='reset';if($('googleSignIn'))$('googleSignIn').hidden=mode==='reset';if($('googleAuthHint'))$('googleAuthHint').hidden=mode==='reset';$('switchRegister').textContent=mode==='register'?'قبلاً حساب داری؟ ورود':'ساخت حساب جدید';
   $('forgotPassword').hidden=mode!=='login';$('resendVerify').hidden=true;$('refreshVerify').hidden=true;$('signOutBtn').hidden=true;
 }
 $('switchRegister')?.addEventListener('click',()=>setMode(mode==='register'?'login':'register'));
