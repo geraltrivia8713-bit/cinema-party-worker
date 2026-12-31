@@ -28,13 +28,13 @@ jobs:
             echo "$page -> $code"
           done
           echo 'sales proxy response:'
-          curl -sS -i 'https://cinemaparty.ir/sales-api/health' || true
+          curl -sS -i 'https://sales.cinemaparty.ir/health' || true
           echo 'direct worker response:'
-          curl -sS -i 'https://cinema-party-admin-api.rieiskwkdkkdidhzxxnxxkdsmd9-c42.workers.dev/health' || true
+          curl -sS -i 'https://sales.cinemaparty.ir/health' || true
           curl -fsS 'https://creator.cinemaparty.ir/health' | grep -q 'cinema-party-creator-center'
           echo 'creator auth proxy health -> OK'
           curl -fsS 'https://cinemaparty.ir/script.js' -o /tmp/site.js
-          grep -q "const SALES_API = '/sales-api';" /tmp/site.js
+          grep -q "const SALES_API = 'https://sales.cinemaparty.ir';" /tmp/site.js
           echo 'same-origin sales endpoint -> OK'
 
 # trigger smoke check
@@ -42,3 +42,5 @@ jobs:
 # diagnostics
 
 # diagnostics run
+
+# validate custom sales hostname
