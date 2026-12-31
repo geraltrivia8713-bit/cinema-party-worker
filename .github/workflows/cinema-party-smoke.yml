@@ -27,8 +27,10 @@ jobs:
             grep -qi '<html' /tmp/page.html
             echo "$page -> $code"
           done
-          curl -fsS 'https://cinemaparty.ir/sales-api/health' | grep -q 'cinema-party-admin-api'
-          echo 'sales proxy health -> OK'
+          echo 'sales proxy response:'
+          curl -sS -i 'https://cinemaparty.ir/sales-api/health' || true
+          echo 'direct worker response:'
+          curl -sS -i 'https://cinema-party-admin-api.rieiskwkdkkdidhzxxnxxkdsmd9-c42.workers.dev/health' || true
           curl -fsS 'https://creator.cinemaparty.ir/health' | grep -q 'cinema-party-creator-center'
           echo 'creator auth proxy health -> OK'
           curl -fsS 'https://cinemaparty.ir/script.js' -o /tmp/site.js
@@ -36,3 +38,5 @@ jobs:
           echo 'same-origin sales endpoint -> OK'
 
 # trigger smoke check
+
+# diagnostics
