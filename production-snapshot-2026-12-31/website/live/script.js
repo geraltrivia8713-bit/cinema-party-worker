@@ -1,7 +1,7 @@
 // Firebase Authentication REST is routed through our own HTTPS Worker domain.
 // This avoids direct browser DNS/VPN filtering of identitytoolkit.googleapis.com.
 const AUTH_API = 'https://creator.cinemaparty.ir';
-const SALES_API = 'https://cinema-party-admin-api.rieiskwkdkkdidhzxxnxxkdsmd9-c42.workers.dev';
+const SALES_API = '/sales-api';
 const AUTH_STORAGE_KEY = 'cinema_party_web_auth_v1';
 // Set this to the Web OAuth client ID created for Firebase project cinema-party-248be.
 const GOOGLE_WEB_CLIENT_ID = '1019297525182-jr1lmrra0pgjp0oft5a2c1kt0fc1sj0b.apps.googleusercontent.com';
