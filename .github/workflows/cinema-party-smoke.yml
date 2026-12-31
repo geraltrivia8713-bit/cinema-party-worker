@@ -44,3 +44,5 @@ jobs:
 # diagnostics run
 
 # validate custom sales hostname
+
+# rerun custom host smoke
