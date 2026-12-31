@@ -31,6 +31,12 @@ jobs:
           curl -sS -i 'https://sales.cinemaparty.ir/health' || true
           echo 'direct worker response:'
           curl -sS -i 'https://sales.cinemaparty.ir/health' || true
+          curl -fsS 'https://sales.cinemaparty.ir/health' | grep -q 'cinema-party-admin-api'
+          old_code=$(curl -sS -o /tmp/old-order.json -w '%{http_code}' -X POST 'https://sales.cinemaparty.ir/api/orders' -H 'Content-Type: application/json' -d '{"plan_id":"test"}')
+          test "$old_code" = "410"
+          new_code=$(curl -sS -o /tmp/new-checkout.json -w '%{http_code}' -X POST 'https://sales.cinemaparty.ir/api/checkout' -H 'Content-Type: application/json' -d '{}')
+          test "$new_code" = "401"
+          echo 'sales health, legacy order guard, checkout auth -> OK'
           curl -fsS 'https://creator.cinemaparty.ir/health' | grep -q 'cinema-party-creator-center'
           echo 'creator auth proxy health -> OK'
           curl -fsS 'https://cinemaparty.ir/script.js' -o /tmp/site.js
@@ -46,3 +52,5 @@ jobs:
 # validate custom sales hostname
 
 # rerun custom host smoke
+
+# check checkout guard and auth
