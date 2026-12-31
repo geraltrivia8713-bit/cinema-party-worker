@@ -1,0 +1,32 @@
+name: Snapshot production website HTML
+on:
+  push:
+    branches:
+      - production-backup-2026-12-31
+    paths:
+      - .github/workflows/snapshot-production-site.yml
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production-backup-2026-12-31
+      - name: Fetch current Pages assets
+        run: |
+          set -euo pipefail
+          mkdir -p production-snapshot-2026-12-31/website/live
+          curl --fail --location --retry 3 'https://658f2521.cinema-party.pages.dev/index.html' -o production-snapshot-2026-12-31/website/live/index.html
+          curl --fail --location --retry 3 'https://658f2521.cinema-party.pages.dev/script.js' -o production-snapshot-2026-12-31/website/live/script.js
+          curl --fail --location --retry 3 'https://658f2521.cinema-party.pages.dev/styles.css' -o production-snapshot-2026-12-31/website/live/styles.css
+          test -s production-snapshot-2026-12-31/website/live/index.html
+          grep -qi '<html' production-snapshot-2026-12-31/website/live/index.html
+      - name: Commit snapshot
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add production-snapshot-2026-12-31/website/live/
+          git commit -m 'Capture live Cinema Party Pages assets' || exit 0
+          git push
