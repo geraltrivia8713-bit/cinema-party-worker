@@ -1,0 +1,36 @@
+name: Cinema Party production smoke test
+on:
+  push:
+    branches:
+      - production-backup-2026-12-31
+    paths:
+      - .github/workflows/cinema-party-smoke.yml
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production-backup-2026-12-31
+      - name: Validate JavaScript syntax
+        run: |
+          node --check production-snapshot-2026-12-31/website/live/script.js
+          node --check production-snapshot-2026-12-31/website/live/portal.js
+      - name: Check production pages
+        run: |
+          set -euo pipefail
+          for page in / /login.html /dashboard.html /purchase.html /purchases.html; do
+            code=$(curl -sS -L -o /tmp/page.html -w '%{http_code}' "https://cinemaparty.ir$page")
+            test "$code" = "200"
+            grep -qi '<html' /tmp/page.html
+            echo "$page -> $code"
+          done
+          curl -fsS 'https://cinemaparty.ir/sales-api/health' | grep -q 'cinema-party-admin-api'
+          echo 'sales proxy health -> OK'
+          curl -fsS 'https://creator.cinemaparty.ir/health' | grep -q 'cinema-party-creator-center'
+          echo 'creator auth proxy health -> OK'
+          curl -fsS 'https://cinemaparty.ir/script.js' -o /tmp/site.js
+          grep -q "const SALES_API = '/sales-api';" /tmp/site.js
+          echo 'same-origin sales endpoint -> OK'
