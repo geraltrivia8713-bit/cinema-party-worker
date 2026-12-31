@@ -172,3 +172,12 @@ button:disabled{opacity:.62;cursor:wait}
 .license-progress-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#35d7e8,#8c68ff,#e45dbd);box-shadow:0 0 15px #8c68ff88}
 .license-progress small{color:#aab4ca;font-size:10px}
 @media(max-width:620px){.topbar{width:100%;padding-inline:12px;border-radius:0}.topbar nav{top:68px}.vpn-onboarding{font-size:10px;margin-top:8px}}
+
+
+/* Cinema Party — accessible connection help notice */
+.connection-notice{display:flex;align-items:flex-start;gap:14px;margin:18px auto 0;padding:16px 19px;border:1px solid #4ce4ee45;border-radius:16px;background:linear-gradient(110deg,#12212cdd,#17162bdd);box-shadow:0 12px 35px #0003,inset 0 1px #ffffff08;position:relative;z-index:2}
+.connection-notice-icon{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #4ce4ee55;border-radius:12px;background:#4ce4ee16;color:#70eaf0;font-size:25px;line-height:1}
+.connection-notice-content{min-width:0}
+.connection-notice-content strong{display:block;color:#d8faff;font-size:12px;font-weight:800;margin:1px 0 5px}
+.connection-notice-content p{margin:0;color:#c1c8d8;font-size:11px;line-height:2.05}
+@media(max-width:620px){.connection-notice{gap:10px;margin-top:12px;padding:13px 12px;border-radius:13px}.connection-notice-icon{flex-basis:32px;width:32px;height:32px;font-size:21px}.connection-notice-content strong{font-size:11px}.connection-notice-content p{font-size:10px;line-height:1.95}}
