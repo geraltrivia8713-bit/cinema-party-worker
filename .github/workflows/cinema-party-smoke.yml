@@ -34,3 +34,5 @@ jobs:
           curl -fsS 'https://cinemaparty.ir/script.js' -o /tmp/site.js
           grep -q "const SALES_API = '/sales-api';" /tmp/site.js
           echo 'same-origin sales endpoint -> OK'
+
+# trigger smoke check
