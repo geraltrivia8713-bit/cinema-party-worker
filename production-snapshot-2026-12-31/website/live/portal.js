@@ -1,5 +1,5 @@
 const AUTH_API='https://creator.cinemaparty.ir';
-const SALES_API='https://cinema-party-admin-api.rieiskwkdkkdidhzxxnxxkdsmd9-c42.workers.dev';
+const SALES_API = '/sales-api';
 const STORE='cinema_party_web_auth_v1';
 const $=id=>document.getElementById(id);
 let user=null,mode='login';
