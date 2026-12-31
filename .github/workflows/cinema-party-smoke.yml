@@ -54,3 +54,5 @@ jobs:
 # rerun custom host smoke
 
 # check checkout guard and auth
+
+# trigger final smoke
